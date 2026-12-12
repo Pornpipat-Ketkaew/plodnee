@@ -1,0 +1,18 @@
+name: Feedback
+description: Tell us what worked or what was confusing. Please do not include your real debt amounts.
+labels: [feedback]
+body:
+  - type: dropdown
+    id: useful
+    attributes:
+      label: Was the planner useful? / ช่วยได้ไหม
+      options: ["Yes / ช่วยได้", "Not yet / ยังไม่ช่วย"]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What would make it better? / อะไรควรดีขึ้น
+      description: Do not paste your real balances or lender names. / ไม่ต้องใส่ยอดหนี้หรือชื่อเจ้าหนี้จริง
+    validations:
+      required: true
