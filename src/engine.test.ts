@@ -135,6 +135,17 @@ describe('simulate', () => {
     expect(r.finished).toBe(false);
   });
 
+  it('flags a card with no minimum at all (0% and no floor)', () => {
+    const r = simulate([card({ minPercent: 0, minFloor: 0 })], 0, 'minimum');
+    expect(r.growing).toContain('c');
+  });
+
+  it('pays interest before principal: a huge budget clears a card in month 1 with one month of interest', () => {
+    const r = simulate([card({ balance: 12_000, rate: 12 })], 1e9, 'avalanche');
+    expect(r.months).toBe(1);
+    expect(r.totalInterest).toBeCloseTo(120, 6);
+  });
+
   it('handles an empty list', () => {
     const r = simulate([], 5000, 'avalanche');
     expect(r.months).toBe(0);

@@ -121,7 +121,7 @@ export function simulate(debts: Debt[], budget: number, strategy: Strategy): Pla
     for (const id of order) {
       const d = byId[id];
       const due = minimumDue(d, bal[id]);
-      if (due > 0 && due + EPS < interest[id] && bal[id] > EPS) growing.add(id);
+      if (bal[id] > EPS && due + EPS < interest[id]) growing.add(id);
       const pay = Math.min(due, money);
       bal[id] -= pay;
       paid[id] += pay;

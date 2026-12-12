@@ -24,6 +24,10 @@ The Bank of Thailand's [Debt DIY tool](https://www.bot.or.th/th/satang-story/fin
 - Hire-purchase contracts can be marked "no extra payments", so extra money goes elsewhere.
 - Warnings when the budget is below the minimums, or when a minimum does not cover the interest.
 - "If I only pay the minimum" calculator for cards.
+- Amounts can be typed the way people write them ("48,000", Thai digits); unreadable input is flagged, never silently used.
+- Each debt says what is missing before it can join the plan; removing a debt can be undone.
+- Explains leftover money when only fixed-installment loans remain.
+- Works offline after the first visit and can be installed to the home screen.
 
 ## Privacy
 
@@ -49,7 +53,16 @@ npm run e2e        # end-to-end tests on desktop and mobile (Playwright + axe)
 npm run build
 ```
 
-Stack: React 19, TypeScript, Vite, plain CSS and SVG (no UI or chart library). CI runs lint, type check, unit and end-to-end tests; pushes to `main` deploy to GitHub Pages.
+Stack: React 19, TypeScript, Vite, plain CSS and SVG (no UI or chart library). CI runs lint, type check, unit tests, build and end-to-end tests; CodeQL scans every push; pushes to `main` deploy to GitHub Pages.
+
+```
+src/engine.ts        payoff simulation and loan maths (pure functions)
+src/model.ts         form inputs, validation, parsing, local storage
+src/i18n.ts          Thai and English text, dates and money formatting
+src/components/      UI components
+e2e/                 Playwright tests (desktop and mobile, axe, offline)
+docs/                product brief and audit report
+```
 
 ## Feedback
 

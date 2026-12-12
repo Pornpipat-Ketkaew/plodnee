@@ -1,5 +1,5 @@
-import type { PlanResult } from './engine';
-import { money, monthLabel, type Dict, type Lang } from './i18n';
+import type { PlanResult } from '../engine';
+import { money, monthLabel, type Dict, type Lang } from '../i18n';
 
 interface Props {
   plans: PlanResult[]; // first is the highlighted plan

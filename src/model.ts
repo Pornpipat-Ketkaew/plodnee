@@ -56,6 +56,7 @@ export function effectiveRate(d: DebtInput): number {
 }
 
 export function toDebt(d: DebtInput): Debt | null {
+  if (issuesOf(d).some((i) => i !== 'needMinimum')) return null;
   const rate = effectiveRate(d);
   if (isRevolving(d.type)) {
     if (!(d.balance > 0)) return null;
@@ -107,7 +108,42 @@ export function clearSaved(): void {
 }
 
 const TYPES: DebtType[] = ['card', 'cashcard', 'personal', 'car', 'moto', 'bnpl', 'other'];
-const num = (v: unknown, fallback = 0) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : fallback);
+
+/** Upper bounds for any typed or imported value. */
+export const LIMITS = { money: 1_000_000_000, rate: 100, months: 600 } as const;
+
+const num = (v: unknown, max: number, fallback = 0) =>
+  typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.min(v, max) : fallback;
+
+/**
+ * Parse a number the way people type it: "48,000", "48 000", " 1,250.50 ", Thai digits.
+ * Returns null for anything that is not a non-negative number.
+ */
+export function parseAmount(text: string): number | null {
+  const thaiDigits = '๐๑๒๓๔๕๖๗๘๙';
+  const ascii = text.replace(/[๐-๙]/g, (c) => String(thaiDigits.indexOf(c)));
+  const cleaned = ascii.replace(/[\s,_]/g, '');
+  if (cleaned === '') return 0;
+  if (!/^\d*\.?\d*$/.test(cleaned) || cleaned === '.') return null;
+  const v = Number(cleaned);
+  return Number.isFinite(v) ? v : null;
+}
+
+export type Issue = 'needBalance' | 'needInstallment' | 'needMonthsLeft' | 'needMinimum' | 'termTooShort';
+
+/** What stops a debt from being included in the plan, or makes it inconsistent. */
+export function issuesOf(d: DebtInput): Issue[] {
+  const out: Issue[] = [];
+  if (isRevolving(d.type)) {
+    if (!(d.balance > 0)) out.push('needBalance');
+    else if (!(d.minPercent > 0) && !(d.minFloor > 0)) out.push('needMinimum');
+  } else {
+    if (!(d.installment > 0)) out.push('needInstallment');
+    if (!(d.monthsLeft > 0)) out.push('needMonthsLeft');
+    if (d.rateMode === 'flat' && d.termMonths > 0 && d.monthsLeft > d.termMonths) out.push('termTooShort');
+  }
+  return out;
+}
 
 /** Validate untrusted JSON (from storage or an imported file). Returns null if unusable. */
 export function parseSaved(x: unknown): Saved | null {
@@ -123,16 +159,16 @@ export function parseSaved(x: unknown): Saved | null {
     debts.push({
       ...base,
       name: typeof d.name === 'string' ? d.name.slice(0, 60) : '',
-      balance: num(d.balance),
-      minPercent: num(d.minPercent, base.minPercent),
-      minFloor: num(d.minFloor),
-      installment: num(d.installment),
-      monthsLeft: Math.round(num(d.monthsLeft)),
+      balance: num(d.balance, LIMITS.money),
+      minPercent: num(d.minPercent, LIMITS.rate, base.minPercent),
+      minFloor: num(d.minFloor, LIMITS.money, base.minFloor),
+      installment: num(d.installment, LIMITS.money),
+      monthsLeft: Math.round(num(d.monthsLeft, LIMITS.months)),
       rateMode: d.rateMode === 'flat' ? 'flat' : 'effective',
-      termMonths: Math.round(num(d.termMonths)),
+      termMonths: Math.round(num(d.termMonths, LIMITS.months)),
       allowExtra: typeof d.allowExtra === 'boolean' ? d.allowExtra : base.allowExtra,
-      rate: num(d.rate, base.rate),
+      rate: num(d.rate, LIMITS.rate, base.rate),
     });
   }
-  return { debts, budget: num(o.budget) };
+  return { debts, budget: num(o.budget, LIMITS.money) };
 }

@@ -99,6 +99,19 @@ const th = {
     'หนี้ผ่อนแบบ flat แปลงเป็นอัตราลดต้นลดดอกที่ให้ค่างวดเท่ากัน ส่วนลดเมื่อปิดเช่าซื้อก่อนกำหนดเป็นไปตามประกาศ สคบ. ซึ่งไม่ได้คำนวณในหน้านี้',
     'ผลลัพธ์เป็นการประมาณการเพื่อวางแผน ไม่ใช่คำแนะนำทางการเงิน',
   ],
+  issues: {
+    needBalance: 'ใส่ยอดหนี้คงเหลือเพื่อรวมก้อนนี้ในแผน',
+    needInstallment: 'ใส่ค่างวดต่อเดือนเพื่อรวมก้อนนี้ในแผน',
+    needMonthsLeft: 'ใส่จำนวนงวดที่เหลือเพื่อรวมก้อนนี้ในแผน',
+    needMinimum: 'ยังไม่มียอดขั้นต่ำ ถ้าไม่จ่ายเลย ดอกเบี้ยจะทบไปเรื่อย ๆ',
+    termTooShort: 'งวดที่เหลือมากกว่างวดทั้งหมดในสัญญา โปรดตรวจตัวเลข',
+  },
+  invalidNumber: 'ใส่ได้เฉพาะตัวเลข',
+  removed: (name: string) => `ลบ ${name} แล้ว`,
+  undo: 'เลิกทำ',
+  leftover: (when: string, amount: string) => `ตั้งแต่ ${when} เหลือแต่หนี้ผ่อนที่โปะเพิ่มไม่ได้ จะมีเงินเหลือเดือนละประมาณ ${amount} บาท เก็บไว้ปิดสัญญาก่อนกำหนดได้ (ได้ส่วนลดดอกเบี้ยตามประกาศ สคบ.)`,
+  unallocated: 'เงินที่ยังไม่ได้ใช้',
+  ratesAsOf: 'ค่าเริ่มต้นและกฎที่อ้างอิง ณ ธันวาคม 2569: บัตรเครดิตดอกเบี้ยไม่เกิน 16% ขั้นต่ำ 8% (ถึง 31 ธ.ค. 2571) สินเชื่อส่วนบุคคลไม่เกิน 25% BNPL ไม่เกิน 20% ตั้งแต่ 1 ม.ค. 2570',
   feedback: 'หน้านี้ช่วยคุณไหม',
   feedbackYes: 'ช่วยได้',
   feedbackNo: 'ยังไม่ช่วย',
@@ -214,6 +227,19 @@ const en: Dict = {
     'Flat-rate loans are converted to the reducing-balance rate that gives the same installment. Early-settlement discounts on hire purchase follow OCPB rules and are not modelled here.',
     'Results are estimates for planning, not financial advice.',
   ],
+  issues: {
+    needBalance: 'Enter the balance to include this debt in the plan.',
+    needInstallment: 'Enter the monthly installment to include this debt in the plan.',
+    needMonthsLeft: 'Enter the installments left to include this debt in the plan.',
+    needMinimum: 'No minimum set. If nothing is paid, interest keeps compounding.',
+    termTooShort: 'Installments left is more than the whole contract. Please check.',
+  },
+  invalidNumber: 'Numbers only',
+  removed: (name: string) => `Removed ${name}`,
+  undo: 'Undo',
+  leftover: (when: string, amount: string) => `From ${when}, only loans that cannot take extra payments remain. About ${amount} THB a month is left over; save it to settle the contract early (OCPB rules give an interest discount).`,
+  unallocated: 'Not allocated',
+  ratesAsOf: 'Defaults and rules as of December 2026: credit cards up to 16% with an 8% minimum (until 31 Dec 2028), personal loans up to 25%, BNPL up to 20% from 1 Jan 2027.',
   feedback: 'Was this page useful?',
   feedbackYes: 'Yes',
   feedbackNo: 'Not yet',
@@ -244,4 +270,8 @@ export function monthLabel(lang: Lang, start: Date, offset: number): string {
 
 export function money(n: number, lang: Lang): string {
   return Math.round(n).toLocaleString(lang === 'th' ? 'th-TH' : 'en-US');
+}
+
+export function duration(t: Dict, months: number): string {
+  return t.yearsMonths(Math.floor(months / 12), months % 12);
 }
