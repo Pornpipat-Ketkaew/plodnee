@@ -13,7 +13,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@fontsource/ibm-plex-sans-thai": "^5.3.1",
+    "@fontsource/ibm-plex-sans-thai": "^6.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
